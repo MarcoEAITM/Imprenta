@@ -4,31 +4,48 @@
  */
 package conexion;
 
+import java.io.FileInputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 /**
  *
  * @author Marco
  */
 public class Conexion {
-    private static String URL= "jdbc:postgresql://localhost:5432/Imprenta";
-    private static String USUARIO = "postgres";
-    private static String PASSWORD = "mtea1997";
+  
     
     public static Connection Conectar(){
+        Connection conn = null;
         try {
-            Connection con = DriverManager.getConnection(URL, USUARIO, PASSWORD);
-            System.out.println("Conexión exitosa");
-            return con;
-            
-        } catch (SQLException e) {
-            System.out.println("Ocurrió un error en la conexión" + e.getMessage());
-            return null;
+
+            Properties props = new Properties();
+
+            try (FileInputStream fis = new FileInputStream("config.properties")) {
+                props.load(fis);
+            }
+
+            String host = props.getProperty("db.host");
+            String port = props.getProperty("db.port");
+            String database = props.getProperty("db.database");
+            String user = props.getProperty("db.user");
+            String password = props.getProperty("db.password");
+
+            String url = "jdbc:postgresql://" + host + ":" + port + "/" + database;
+
+             conn = DriverManager.getConnection(url, user, password);
+
+        } catch (Exception e) {
+            System.out.println("Error de conexión: " + e.getMessage());
         }
-        
+
+        return conn;
     }
+}
+        
+    
             
     
-}
+
