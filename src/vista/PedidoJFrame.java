@@ -24,6 +24,8 @@ import modelo.Pedido;
 public class PedidoJFrame extends javax.swing.JFrame {
 private int idPedidoSeleccionado = -1;
 private String estado;
+private double anticipoActual = 0;
+private double precioActual = 0;
 
     /**
      * Creates new form PedidoJFrame
@@ -51,6 +53,7 @@ private String estado;
 
     
     private void cargarTablaPedidos() {
+        
     DefaultTableModel modelo = new DefaultTableModel();
     modelo.addColumn("ID");
     modelo.addColumn("Cliente");
@@ -58,11 +61,13 @@ private String estado;
     modelo.addColumn("Entrega");
     modelo.addColumn("Precio");
     modelo.addColumn("Anticipo");
+    modelo.addColumn("Saldo");
     modelo.addColumn("Estado");
 
     PedidoDAO dao = new PedidoDAO();
 
     for (Pedido p : dao.listar()) {
+        Object saldo = p.getPrecio() - p.getAnticipo();
         modelo.addRow(new Object[]{
             p.getId_pedido(),
             p.getCliente(),
@@ -70,6 +75,7 @@ private String estado;
             p.getFecha_entrega(),
             p.getPrecio(),
             p.getAnticipo(),
+            saldo,
             p.getEstado()
         });
     }
@@ -85,11 +91,13 @@ private String estado;
     modelo.addColumn("Entrega");
     modelo.addColumn("Precio");
     modelo.addColumn("Anticipo");
+    modelo.addColumn("Saldo");
     modelo.addColumn("Estado");
-
+ 
     PedidoDAO dao = new PedidoDAO();
 
     for (Pedido p : dao.listarPorEstado(estado)) {
+        Object saldo = p.getPrecio() - p.getAnticipo();
         modelo.addRow(new Object[]{
             p.getId_pedido(),
             p.getCliente(),
@@ -97,7 +105,8 @@ private String estado;
             p.getFecha_entrega(),
             p.getPrecio(),
             p.getAnticipo(),
-            p.getEstado()
+            saldo,
+            p.getEstado()         
         });
     }
 
@@ -150,10 +159,20 @@ private String estado;
         jButton1 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        Abono = new javax.swing.JTextField();
+        btnAbonar = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setPreferredSize(new java.awt.Dimension(1270, 980));
         setSize(new java.awt.Dimension(1270, 980));
+
+        jScrollPane1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jScrollPane1MouseClicked(evt);
+            }
+        });
 
         tblPedidos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -411,6 +430,34 @@ private String estado;
         jLabel8.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
         jLabel8.setText("Filtrar:");
 
+        jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel9.setText("Abonar:");
+
+        Abono.setForeground(new java.awt.Color(204, 204, 204));
+        Abono.setText("$$$");
+        Abono.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                AbonoFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                AbonoFocusLost(evt);
+            }
+        });
+
+        btnAbonar.setText("RealizarAbono");
+        btnAbonar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAbonarActionPerformed(evt);
+            }
+        });
+
+        jButton4.setText("Entregados");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -418,20 +465,11 @@ private String estado;
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(28, 28, 28)
-                                .addComponent(CambiarEstado)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jLabel8)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jButton1)
-                            .addComponent(jButton3)))
+                        .addGap(28, 28, 28)
+                        .addComponent(CambiarEstado)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(22, 22, 22)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -439,7 +477,26 @@ private String estado;
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 548, Short.MAX_VALUE)))))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jScrollPane1)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(jLabel9)
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                .addComponent(btnAbonar))
+                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                                .addGap(12, 12, 12)
+                                                .addComponent(Abono, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                        .addGap(174, 174, 174)
+                                        .addComponent(jLabel8)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jButton1)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jButton3)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jButton4)
+                                        .addGap(0, 0, Short.MAX_VALUE)))))))
                 .addGap(52, 52, 52))
         );
         layout.setVerticalGroup(
@@ -461,10 +518,14 @@ private String estado;
                         .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jButton1)
-                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 19, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 19, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel9)
+                            .addComponent(Abono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jButton3)
+                            .addComponent(jButton4))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton3)))
-                .addContainerGap(54, Short.MAX_VALUE))
+                        .addComponent(btnAbonar)))
+                .addContainerGap(153, Short.MAX_VALUE))
         );
 
         Atras.setBorderPainted(false);
@@ -714,6 +775,132 @@ if (dao.insertar(p)) {
         cargarTablaPedidosEstado();
     }//GEN-LAST:event_jButton3ActionPerformed
 
+    private void jScrollPane1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane1MouseClicked
+        // TODO add your handling code here:
+        
+    int fila = tblPedidos.getSelectedRow();
+
+    if (fila >= 0) {
+        idPedidoSeleccionado = Integer.parseInt(
+            tblPedidos.getValueAt(fila, 0).toString()
+        );
+
+        anticipoActual = Double.parseDouble(
+            tblPedidos.getValueAt(fila, 5).toString()
+        );
+
+        precioActual = Double.parseDouble(
+            tblPedidos.getValueAt(fila, 4).toString()
+        );
+    }
+        
+
+    }//GEN-LAST:event_jScrollPane1MouseClicked
+
+    private void AbonoFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_AbonoFocusGained
+        // TODO add your handling code here:
+        if ("$$$".equals(Abono.getText())) {
+             Abono.setText("");
+             Abono.setForeground(Color.WHITE);
+        }
+    }//GEN-LAST:event_AbonoFocusGained
+
+    private void AbonoFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_AbonoFocusLost
+        // TODO add your handling code here:
+         if (Abono.getText().isBlank() || Abono.getText().isEmpty() || "$$$".equals(Abono.getText())) {
+            Abono.setText("$$$");
+            Abono.setForeground(Color.GRAY);
+        }
+    }//GEN-LAST:event_AbonoFocusLost
+
+    private void btnAbonarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAbonarActionPerformed
+        // TODO add your handling code here:
+          int fila = tblPedidos.getSelectedRow();
+int respuesta = JOptionPane.showConfirmDialog(null, 
+            "¿Está seguro de realizar el abono? \n Recuerde verificar el valor del abono antes de continuar", "Confirmar", 
+            JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == 0) {
+            if (fila == -1) {
+        JOptionPane.showMessageDialog(
+            null, 
+            "Seleccione un pedido en la tabla", 
+            "Error", 
+            JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    int idPedido = Integer.parseInt(
+        tblPedidos.getValueAt(fila, 0).toString()
+    );
+
+    double precio = Double.parseDouble(
+        tblPedidos.getValueAt(fila, 4).toString()
+    );
+
+    double anticipo = Double.parseDouble(
+        tblPedidos.getValueAt(fila, 5).toString()
+    );
+
+    double abono;
+
+    try {
+        abono = Double.parseDouble(Abono.getText());
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Ingrese un número válido");
+        return;
+    }
+
+    if (abono <= 0) {
+        JOptionPane.showMessageDialog(
+            null, 
+            "El abono debe ser mayor a 0", 
+            "Error", 
+            JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    double nuevoAnticipo = anticipo + abono;
+
+    if (nuevoAnticipo > precio) {
+        JOptionPane.showMessageDialog(
+            null, 
+            "El abono excede el saldo pendiente", 
+            "Error", 
+            JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+
+    PedidoDAO dao = new PedidoDAO();
+
+    if (dao.abonar(idPedido, abono)) {
+        JOptionPane.showMessageDialog(this, "Abono registrado");
+        cargarTablaPedidos();
+        Abono.setText("");
+    } else {
+        JOptionPane.showMessageDialog(
+            null, 
+            "Error al abonar", 
+            "Error", 
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+        } else {
+            JOptionPane.showMessageDialog(this, "Operación de abonar cancelada");
+        }
+    
+    }//GEN-LAST:event_btnAbonarActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        // TODO add your handling code here:
+         this.estado="Entregado";
+        JOptionPane.showMessageDialog(this, "Mostrando los pedidos en estado \"Entregado\"");
+        cargarTablaPedidosEstado();
+    }//GEN-LAST:event_jButton4ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -750,12 +937,14 @@ if (dao.insertar(p)) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextField Abono;
     private javax.swing.JTextField Anticipo;
     private javax.swing.JButton Atras;
     private javax.swing.JButton CambiarEstado;
     private javax.swing.JTextField Cantidad;
     private javax.swing.JTextField Descripcion;
     private javax.swing.JTextField Precio;
+    private javax.swing.JButton btnAbonar;
     private javax.swing.JButton btnCrear;
     private javax.swing.JComboBox<Cliente> cmbClientes;
     private javax.swing.JComboBox<String> cmbEstado;
@@ -763,6 +952,7 @@ if (dao.insertar(p)) {
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
     private com.toedter.calendar.JCalendar jCalendar1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -772,6 +962,7 @@ if (dao.insertar(p)) {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tblPedidos;

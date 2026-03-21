@@ -13,6 +13,29 @@ import java.util.ArrayList;
  * @author Marco
  */
 public class PedidoDAO {
+    
+    public boolean abonar(int idPedido, double abono) {
+
+    String sql = """
+        UPDATE "Pedidos"
+        SET anticipo = anticipo + ?
+        WHERE id_pedido = ?
+        """;
+
+    try (Connection conn = Conexion.Conectar();
+         PreparedStatement pst = conn.prepareStatement(sql)) {
+
+        pst.setDouble(1, abono);
+        pst.setInt(2, idPedido);
+
+        pst.executeUpdate();
+        return true;
+
+    } catch (Exception e) {
+        System.out.println("Error al abonar: " + e.getMessage());
+        return false;
+    }
+}
 
     public boolean insertar(Pedido p){
         String sql = "INSERT INTO \"Pedidos\"(id_cliente, descripcion, fecha_entrega, precio, anticipo, estado, unidad_venta, cantidad) "
