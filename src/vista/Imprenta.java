@@ -28,7 +28,7 @@ public class Imprenta {
         e.printStackTrace();
     }
         
-        
+      
         Inicio pantallaInicio = new Inicio();
         pantallaInicio.setVisible(true);
         pantallaInicio.setLocationRelativeTo(null);
